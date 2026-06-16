@@ -19,7 +19,7 @@ export CARGO_TARGET_DIR = "${B}"
 
 RUST_TARGET = "${@rust_target(d, 'TARGET')}"
 RUST_BUILD = "${@rust_target(d, 'BUILD')}"
-CARGO_TARGET_LINKER_NAME = "${@d.getVar('RUST_TARGET', True).replace('-','_').upper()}"
+CARGO_TARGET_LINKER_NAME = "${@d.getVar('RUST_TARGET').replace('-','_').upper()}"
 
 # Additional flags passed directly to the "cargo build" invocation
 EXTRA_CARGO_FLAGS ??= ""

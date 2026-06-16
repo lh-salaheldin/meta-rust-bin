@@ -6,8 +6,8 @@ def rust_target(d, spec_type):
     import re
     spec_type = spec_type.upper()
 
-    arch = d.getVar('%s_ARCH' % spec_type, True).lower()
-    os = d.getVar('%s_OS' % spec_type, True).lower()
+    arch = d.getVar('%s_ARCH' % spec_type).lower()
+    os = d.getVar('%s_OS' % spec_type).lower()
 
     # Make sure that tasks properly recalculate after ARCH or OS change
     d.appendVarFlag("rust_target", "vardeps", " %s_ARCH" % spec_type)
@@ -20,15 +20,15 @@ def rust_target(d, spec_type):
     # The bitbake vendor won't ever match the Rust specs
     vendor = "unknown"
 
-    tclibc = d.getVar("TCLIBC", True)
+    tclibc = d.getVar("TCLIBC")
     callconvention = "gnu"
     # Only install the musl target toolchain for rust
     # versions 1.35.0 and above
     if spec_type == "TARGET" and tclibc == "musl":
         pnre = re.compile("rust-bin-cross")
-        m = pnre.match(d.getVar("PN", True))
+        m = pnre.match(d.getVar("PN"))
         if m:
-            pv = d.getVar("PV", True)
+            pv = d.getVar("PV")
             if pv >= "1.35.0":
                 callconvention = "musl"
         else:
@@ -36,8 +36,8 @@ def rust_target(d, spec_type):
 
     # TUNE_FEATURES are always only for the TARGET
     if spec_type == "TARGET":
-        tune = d.getVar("TUNE_FEATURES", True).lower().split()
-        tune += d.getVar("MACHINEOVERRIDES", True).lower().split(":")
+        tune = d.getVar("TUNE_FEATURES").lower().split()
+        tune += d.getVar("MACHINEOVERRIDES").lower().split(":")
     else:
         tune = []
 

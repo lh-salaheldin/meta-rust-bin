@@ -32,7 +32,7 @@ fakeroot do_install() {
 do_install[depends] += "virtual/fakeroot-native:do_populate_sysroot"
 
 python () {
-    pv = d.getVar("PV", True)
+    pv = d.getVar("PV")
 
     # only specified nightly needs another branch
     nightly = pv.startswith("nightly-")
@@ -40,14 +40,14 @@ python () {
     if nightly:
         pv = "nightly"
 
-    target = d.getVar("CARGO_HOST_TARGET", True)
+    target = d.getVar("CARGO_HOST_TARGET")
     cargo_uri = ("%s;md5sum=%s;sha256sum=%s;downloadname=%s" %
                  (cargo_url(target), cargo_md5(target), cargo_sha256(target),
-                  d.getVar("PN", True) + "-" + pv + "-" + target + ".tar.gz"))
-    src_uri = d.getVar("SRC_URI", True).split()
+                  d.getVar("PN") + "-" + pv + "-" + target + ".tar.gz"))
+    src_uri = d.getVar("SRC_URI").split()
     cargo_extract_path = cargo_url(target).split('/')[-1].replace('.tar.gz', '')
     d.setVar("SRC_URI", ' '.join(src_uri + [cargo_uri]))
-    d.setVar("S", "${{WORKDIR}}/{}".format(cargo_extract_path))
+    d.setVar("S", "${{UNPACKDIR}}/{}".format(cargo_extract_path))
     d.appendVarFlag("S", "vardeps", " cargo_url")
     d.appendVarFlag("S", "vardepsexclude", " WORKDIR")
 }

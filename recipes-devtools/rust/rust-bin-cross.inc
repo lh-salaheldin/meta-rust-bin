@@ -23,13 +23,13 @@ RUST_TARGET_TARGET = "${@rust_target(d, 'TARGET')}"
 RUST_ALL_TARGETS = "${RUST_BUILD_TARGET} ${RUST_TARGET_TARGET} ${EXTRA_RUST_TARGETS}"
 
 def get_s(d):
-    pv = d.getVar("PV", True)
+    pv = d.getVar("PV")
     nightly = pv.startswith("nightly-")
 
     if nightly:
-        return "${WORKDIR}/rustc-nightly-${RUST_BUILD_TARGET}"
+        return "${UNPACKDIR}/rustc-nightly-${RUST_BUILD_TARGET}"
     else:
-        return "${WORKDIR}/rustc-${PV}-${RUST_BUILD_TARGET}"
+        return "${UNPACKDIR}/rustc-${PV}-${RUST_BUILD_TARGET}"
   
 S = "${@get_s(d)}"
 
@@ -51,7 +51,7 @@ fakeroot do_install() {
     ${S}/install.sh --destdir="${D}" --prefix="${prefix}"
 
     # Install rust standard libraries
-    cd ${WORKDIR}/rust-std
+    cd ${UNPACKDIR}/rust-std
     for subdir in *; do
         $subdir/install.sh --destdir="${D}" --prefix="${prefix}"
     done
@@ -65,16 +65,16 @@ fakeroot do_install() {
 do_install[depends] += "virtual/fakeroot-native:do_populate_sysroot"
 
 python () {
-    pv = d.getVar("PV", True)
+    pv = d.getVar("PV")
     nightly = pv.startswith("nightly-")
 
     if nightly:
         pv = pv.partition("-")[2]
         target_version = "nightly"
 
-    base_uri = d.getVar("RUST_BASE_URI", True)
-    targets = d.getVar("RUST_ALL_TARGETS", True).split()
-    build_target = d.getVar("RUST_BUILD_TARGET", True)
+    base_uri = d.getVar("RUST_BASE_URI")
+    targets = d.getVar("RUST_ALL_TARGETS").split()
+    build_target = d.getVar("RUST_BUILD_TARGET")
     if nightly:
         rustc_src_uri = ("%s/dist/%s/rustc-%s-%s.tar.gz;md5sum=%s;sha256sum=%s" %
                      (base_uri, pv, target_version, build_target, rustc_md5(build_target), rustc_sha256(build_target)))
@@ -88,6 +88,6 @@ python () {
     else:
         std_src_uris = ["%s/dist/rust-std-${PV}-%s.tar.gz;md5sum=%s;sha256sum=%s;subdir=rust-std" %
                     (base_uri, target, rust_std_md5(target), rust_std_sha256(target)) for target in targets]
-    src_uri = d.getVar("SRC_URI", True).split()
+    src_uri = d.getVar("SRC_URI").split()
     d.setVar("SRC_URI", ' '.join(src_uri + [rustc_src_uri] + std_src_uris))
 }
